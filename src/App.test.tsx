@@ -1,0 +1,83 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import App from './App'
+
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
+const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+describe('SonicBox Studio', () => {
+  it('switches 中文 / EN across the studio and back', () => {
+    render(<App />)
+    expect(screen.getByText('SuperAI 音乐魔盒')).toBeTruthy()
+    click('中文 / EN')
+    expect(screen.getByText('SuperAI SonicBox Studio')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Generate Track' })).toBeTruthy()
+    expect(screen.getByLabelText('Music prompt')).toBeTruthy()
+    expect(screen.getByText('Task Queue')).toBeTruthy()
+    click('中文 / EN')
+    expect(screen.getByLabelText('音乐描述')).toBeTruthy()
+  })
+  it('switches workbenches and controls separation and adapters', () => {
+    render(<App />)
+    click('中文 / EN')
+    click('Repaint & Cover')
+    fireEvent.change(screen.getByLabelText('Task type'), { target: { value: 'cover' } })
+    expect(screen.getByRole('slider', { name: 'Cover strength' })).toBeTruthy()
+    click('Stem Mixer')
+    click('6 stems')
+    click('Piano Solo')
+    expect(screen.getByLabelText('Piano Solo').getAttribute('aria-pressed')).toBe('true')
+    click('LoRA & Models')
+    click('Load adapter')
+    expect(screen.getByRole('switch', { name: 'LoRA' }).getAttribute('aria-checked')).toBe('true')
+    click('Generate')
+    expect(screen.getByLabelText('Music prompt')).toBeTruthy()
+  })
+  it('runs a demo batch from queue to selectable, exportable takes', () => {
+    vi.useFakeTimers()
+    render(<App />)
+    click('中文 / EN')
+    fireEvent.change(screen.getByLabelText('Batch size'), { target: { value: '2' } })
+    click('Generate Track')
+    expect(screen.getByRole('progressbar', { name: 'Preparing' }).getAttribute('aria-valuenow')).toBe(
+      '0',
+    )
+    for (let i = 0; i < 10; i++) act(() => vi.advanceTimersByTime(200))
+    expect(screen.getByRole('progressbar', { name: 'Generating' }).getAttribute('aria-valuenow')).toBe(
+      '50',
+    )
+    for (let i = 0; i < 10; i++) act(() => vi.advanceTimersByTime(200))
+    expect(screen.getByRole('heading', { name: 'New Track 03 · A' })).toBeTruthy()
+    expect(screen.queryByRole('progressbar', { name: 'Generating' })).toBeNull()
+    click('B')
+    click('Export')
+    expect(screen.getByRole('dialog', { name: 'Export audio' })).toBeTruthy()
+  })
+  it('opens, saves and reopens Settings with twelve empty fields and masked secrets', () => {
+    render(<App />)
+    click('中文 / EN')
+    click('Settings')
+    const modal = screen.getByRole('dialog', { name: 'Settings' })
+    const fields = modal.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input,select')
+    expect(fields.length).toBe(12)
+    fields.forEach((input) => expect(input.value).toBe(''))
+    expect(modal.querySelectorAll('input[type=password]').length).toBe(6)
+    fireEvent.click(within(modal).getByRole('button', { name: 'Save settings' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    click('Settings')
+    expect((screen.getByLabelText('LLM API Key') as HTMLInputElement).value).toBe('')
+  })
+  it('dismisses Settings with Escape from a field and restores keyboard focus', () => {
+    render(<App />)
+    const opener = screen.getByRole('button', { name: '设置' })
+    opener.focus()
+    fireEvent.click(opener)
+    const field = screen.getByLabelText('ACE-Step 1.5 服务地址')
+    field.focus()
+    fireEvent.keyDown(field, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(opener)
+  })
+})

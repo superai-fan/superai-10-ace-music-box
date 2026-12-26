@@ -1,0 +1,16 @@
+{
+  "name": "sonicbox-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SuperAI SonicBox Studio desktop shell",
+  "author": "SuperAI",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --config electron-config.json --publish never"
+  },
+  "devDependencies": {
+    "electron": "^42.0.0",
+    "electron-builder": "^26.0.12"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "appId": "studio.superai.sonicbox",
+  "productName": "SuperAI SonicBox Studio",
+  "asar": true,
+  "directories": { "output": "release" },
+  "files": ["main.cjs", "package.json"],
+  "extraResources": [
+    { "from": "../dist", "to": "dist", "filter": ["index.html", "assets/**/*"] },
+    { "from": "../THIRD_PARTY_LICENSES.txt", "to": "THIRD_PARTY_LICENSES.txt" }
+  ],
+  "win": { "target": ["nsis"] },
+  "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
+  "mac": { "target": ["dmg"], "category": "public.app-category.music" },
+  "publish": null
+}

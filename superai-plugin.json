@@ -1,0 +1,30 @@
+{
+  "id": "superai-10",
+  "slug": "ace-music-box",
+  "name_en": "SuperAI ACE Music Box",
+  "name_zh": "SuperAI 音乐魔盒",
+  "version": "1.0.0",
+  "category": "voice-audio",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "Apache-2.0",
+  "intent_tags": [
+    "audio",
+    "music",
+    "bgm",
+    "soundtrack",
+    "video",
+    "配乐",
+    "作曲",
+    "背景音乐"
+  ],
+  "summary_en": "Generative soundtrack and lyrics-to-song studio for royalty-free video BGM, jingles, and mood-aligned audio tracks.",
+  "summary_zh": "AI 原创配乐与词曲生成工坊，快速创作适配短视频、广告与播客的无版权背景音乐。",
+  "homepage": "https://superai.fan/plugins/ace-music-box",
+  "zero_trust_verified": true,
+  "repository": "https://github.com/superai-fan/superai-10-ace-music-box"
+}
